@@ -1,12 +1,13 @@
-
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
-from database import engine, Base, SessionLocal
-from models import Appointment
-from redis_client import redis_client
 import json
+
+import redis
+from database import Base, SessionLocal, engine
+from fastapi import FastAPI, HTTPException
+from models import Appointment
+from pydantic import BaseModel
+from redis_client import redis_client
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 # Initialize FastAPI
 app = FastAPI(
@@ -156,7 +157,7 @@ def redis_health():
         redis_client.ping()
         return {"redis": "connected"}
 
-    except Exception as e:
+    except redis.exceptions.RedisError as e:
         return {
             "redis": "disconnected",
             "error": str(e)
@@ -173,7 +174,7 @@ def database_health():
 
         return {"database": "connected"}
 
-    except Exception as e:
+    except SQLAlchemyError as e:
         return {
             "database": "disconnected",
             "error": str(e)
