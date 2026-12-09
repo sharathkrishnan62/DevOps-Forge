@@ -57,3 +57,17 @@ jobs:
           PYTHONPATH: application/backend
         run: |
           python -m pytest application/tests -v
+
+      - name: Build Docker image
+        run: |
+          docker build -t devopsforge-backend:latest ./application/backend
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: devopsforge-backend:latest
+          format: table
+          exit-code: '0'
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+          ignore-unfixed: false
